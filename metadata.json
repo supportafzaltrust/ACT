@@ -1,0 +1,6 @@
+{
+  "name": "Afzal Charitable Trust",
+  "description": "Official institutional portal of Afzal Charitable Trust (Reg. No. ACT-08, Est. 2026), Chalkshutrapur, Bogura, Bangladesh. Dedicated to education, healthcare, poverty relief, human rights, and sustainable community welfare.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

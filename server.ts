@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -193,6 +193,13 @@ async function sendMessengerReply(recipientId: string, text: string): Promise<vo
 async function createServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (err && typeof err === 'object' && 'status' in err && (err as { status?: number }).status === 400 && req.path.startsWith('/api/')) {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    next(err);
+  });
 
   app.post('/api/chat', async (req: Request, res: Response) => {
     const messages = Array.isArray(req.body?.messages) ? req.body.messages : [];
@@ -264,6 +271,10 @@ async function createServer() {
     } catch (err) {
       console.error('[webhook] Failed handling Meta event:', err);
     }
+  });
+
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API route not found.' });
   });
 
   const isProd = process.env.NODE_ENV === 'production';
